@@ -17,14 +17,14 @@ from typing import Any
 
 SEED = 20261201
 
-SCENES = 190  # + 10 handcrafted = 200
-IMAGE_GALLERIES = 37  # folder galleries; + 3 handcrafted = 40
+SCENES = 40  # + 10 handcrafted = 50
+IMAGE_GALLERIES = 7  # folder galleries; + 3 handcrafted = 10
 IMAGES_PER_GALLERY = 4
-LOOSE_IMAGES = 32  # 37 * 4 + 32 = 180; + 20 handcrafted = 200
-PERFORMERS = 36  # + 4 handcrafted = 40
-TAGS = 29  # + 11 handcrafted = 40
-STUDIOS = 7  # + 3 handcrafted = 10
-GROUPS = 7  # + 3 handcrafted = 10
+LOOSE_IMAGES = 2  # 7 * 4 + 2 = 30; + 20 handcrafted = 50
+PERFORMERS = 11  # + 4 handcrafted = 15
+TAGS = 9  # + 11 handcrafted = 20
+STUDIOS = 2  # + 3 handcrafted = 5
+GROUPS = 2  # + 3 handcrafted = 5
 
 FIRST = [
     "Ada", "Bea", "Cal", "Dov", "Eli", "Fen", "Gia", "Hal", "Ivo", "Jas", "Kai", "Lux",
