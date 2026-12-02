@@ -101,8 +101,9 @@ class Stash:
         raise StashError(f"Stash did not respond at {self.base_url} within {timeout}s: {last}")
 
     def wait_for_job(self, job_id: str, label: str, timeout: float = 1800) -> None:
+        """Wait for a job; `timeout` is how long it may go without progress, so slow runners still finish."""
         deadline = time.monotonic() + timeout
-        last_progress = -1.0
+        last_progress = last_seen = -1.0
         while time.monotonic() < deadline:
             job = self.gql(
                 "query($id: ID!) { findJob(input: {id: $id}) { status progress error description } }",
@@ -117,11 +118,14 @@ class Stash:
             if status in {"FAILED", "CANCELLED"}:
                 raise StashError(f"{label} job {status.lower()}: {job.get('error')}")
             progress = job.get("progress") or 0.0
+            if progress != last_seen:
+                deadline = time.monotonic() + timeout
+                last_seen = progress
             if progress - last_progress >= 0.1:
                 print(f"  {label}: {progress:.0%}")
                 last_progress = progress
             time.sleep(1)
-        raise StashError(f"{label} job did not finish within {timeout}s")
+        raise StashError(f"{label} job made no progress for {timeout}s")
 
     def wait_for_idle_queue(self, timeout: float = 1800) -> None:
         deadline = time.monotonic() + timeout
