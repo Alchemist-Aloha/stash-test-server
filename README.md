@@ -39,7 +39,7 @@ Client tests should read their expected values from that file, not hard-code the
 
 ```yaml
 - id: stash
-  uses: Alchemist-Aloha/stash-test-server@v1
+  uses: Alchemist-Aloha/stash-test-server@v2
   # with:
   #   stash-version: v0.31.1   # default: STASH_VERSION file; "latest" also works
   #   port: "9999"
@@ -92,7 +92,8 @@ All Python is standard-library only.
    `GENERATOR_VERSION`.
 2. Update the `expected` block.
 3. Run `scripts/up.sh` against a fresh data directory.
-4. Tag a new release (`v1.x`) so client repos can pin it.
+4. Tag a new release (`vN`; a major bump when counts or names change) so
+   client repos can pin it.
 
 The weekly CI run also tests against `latest` Stash, to catch API changes
 before you bump `STASH_VERSION`.

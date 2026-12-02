@@ -19,6 +19,7 @@ Usage: generate_media.py [--out DIR] [--force]
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -115,6 +116,14 @@ Die Wellensequenz beginnt.
 def funscript(duration_s: int) -> str:
     actions = [{"at": t * 500, "pos": 0 if t % 2 else 100} for t in range(duration_s * 2)]
     return json.dumps({"version": "1.0", "inverted": False, "range": 100, "actions": actions})
+
+
+def recipe_fingerprint() -> str:
+    """Hash of every input that shapes the media (the same files the CI cache key hashes)."""
+    digest = hashlib.sha256()
+    for path in (Path(__file__), Path(bulk.__file__), PROFILE):
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:16]
 
 
 def run(args: list[str]) -> None:
@@ -216,6 +225,7 @@ def generate(out: Path) -> dict:
     files = sorted(p for p in (out / "library").rglob("*") if p.is_file())
     manifest = {
         "generator_version": GENERATOR_VERSION,
+        "recipe": recipe_fingerprint(),
         "files": {str(p.relative_to(out)): p.stat().st_size for p in files},
         "assets": sorted([*ASSETS, *media["assets"]]),
     }
@@ -235,7 +245,7 @@ def main() -> None:
     manifest_path = args.out / "MANIFEST.json"
     if not args.force and manifest_path.exists():
         existing = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if existing.get("generator_version") == GENERATOR_VERSION and all(
+        if existing.get("recipe") == recipe_fingerprint() and all(
             (args.out / f).exists() for f in existing.get("files", {})
         ):
             print(f"media already generated in {args.out} (use --force to rebuild)")
