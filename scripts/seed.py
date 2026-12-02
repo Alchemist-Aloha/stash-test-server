@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bulk  # noqa: E402
 from stashlib import Stash, StashError, path_key  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -447,7 +448,7 @@ def main() -> None:
     ap.add_argument("--env-out", type=Path, default=ROOT / "stash-test-server.env")
     args = ap.parse_args()
 
-    profile = json.loads(args.profile.read_text(encoding="utf-8"))
+    profile = bulk.merged(json.loads(args.profile.read_text(encoding="utf-8")))
     stash = Stash(args.url)
     seeder = Seeder(stash, profile, args.assets, args.python)
     try:

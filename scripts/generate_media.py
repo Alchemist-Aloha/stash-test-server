@@ -24,10 +24,16 @@ import shutil
 import subprocess
 import sys
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-GENERATOR_VERSION = 2  # bump when output changes; used as a CI cache key
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bulk  # noqa: E402
+
+PROFILE = Path(__file__).resolve().parent.parent / "fixtures" / "profile.json"
+
+GENERATOR_VERSION = 3  # bump when output changes; used as a CI cache key
 
 
 @dataclass(frozen=True)
@@ -154,8 +160,17 @@ def generate(out: Path) -> dict:
     images = out / "library" / "images"
     assets = out / "assets"
 
-    for v in VIDEOS:
-        video(v, scenes / v.path)
+    media = bulk.expand(json.loads(PROFILE.read_text(encoding="utf-8")))["media"]
+    bulk_videos = [Video(path, src, seconds, hz) for path, src, seconds, hz in media["videos"]]
+    # ffmpeg jobs are independent; run them concurrently (each is mostly single-threaded).
+    with ThreadPoolExecutor() as pool:
+        jobs = [pool.submit(video, v, scenes / v.path) for v in [*VIDEOS, *bulk_videos]]
+        jobs += [pool.submit(still, src, images / path) for path, src in media["stills"].items()]
+        jobs += [pool.submit(still, src, assets / name) for name, src in media["assets"].items()]
+        for job in jobs:
+            job.result()
+    for folder in {Path(path).parent for path in media["stills"] if path.startswith("Bulk Galleries/")}:
+        (images / folder / ".forcegallery").write_text("", encoding="utf-8")
 
     drift = scenes / "Aurora Pictures" / "Coastal Drift"
     drift.with_name(drift.name + ".en.vtt").write_text(VTT, encoding="utf-8")
@@ -202,7 +217,7 @@ def generate(out: Path) -> dict:
     manifest = {
         "generator_version": GENERATOR_VERSION,
         "files": {str(p.relative_to(out)): p.stat().st_size for p in files},
-        "assets": sorted(ASSETS),
+        "assets": sorted([*ASSETS, *media["assets"]]),
     }
     (out / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest

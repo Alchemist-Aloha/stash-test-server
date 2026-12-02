@@ -16,13 +16,14 @@ Client tests should read their expected values from that file, not hard-code the
 
 | Area | Coverage |
 | --- | --- |
-| Scenes (10) | H.264 MP4 1080p/720p/1440p, VP9 WebM, MKV, MOV without audio, vertical 720×1280, square 1080×1080, a 480p phash duplicate, untitled/unorganized scenes |
+| Scenes (200) | 10 handcrafted: H.264 MP4 1080p/720p/1440p, VP9 WebM, MKV, MOV without audio, vertical 720×1280, square 1080×1080, a 480p phash duplicate, untitled/unorganized scenes |
 | Scene data | title, code, details, director, date, production date, rating, organized, studio, performers, tags, URLs, group membership with index, O count, play count, resume point, custom fields, stash IDs |
 | Markers (3) | point and ranged markers, primary and secondary tags, generated marker previews and screenshots |
 | Captions | `en` VTT and `de` SRT on one scene |
 | Interactive | `.funscript` scene with a generated heatmap |
 | Generated media | covers, previews, WebP previews, sprites and VTT, phashes, image thumbnails |
-| Images (20) | JPEG, PNG, WebP, animated GIF, portrait and landscape, with metadata and O count |
+| Bulk volume | `scripts/bulk.py` adds 190 scenes (long and multi-paragraph details, 0 to 15+ performers and up to 30 tags each), 180 images, 37 folder galleries, 36 performers, 29 tags, 7 studios and 7 groups, all deterministic from a fixed seed, for paging and scrolling tests |
+| Images (200) | JPEG, PNG, WebP, animated GIF, portrait and landscape, with metadata and O count |
 | Image clips (2) | an MP4 and the animated GIF, stored as video-backed images (`createImageClipsFromVideos`) |
 | Galleries (3) | folder gallery (`.forcegallery`) with chapters, zip gallery, manually created gallery |
 | Performers (4) | full field set (measurements, tattoos, piercings, career, circumcision, death date, ...), aliases, favourite, tags, artwork, custom fields, stash IDs; one without an image |
@@ -86,8 +87,9 @@ All Python is standard-library only.
 
 ## Changing the profile
 
-1. Edit `fixtures/profile.json`. Add media in `generate_media.py` if needed,
-   and bump `GENERATOR_VERSION` so CI caches refresh.
+1. Edit `fixtures/profile.json` (handcrafted entities) or `scripts/bulk.py`
+   (generated volume). Add media in `generate_media.py` if needed, and bump
+   `GENERATOR_VERSION`.
 2. Update the `expected` block.
 3. Run `scripts/up.sh` against a fresh data directory.
 4. Tag a new release (`v1.x`) so client repos can pin it.

@@ -1,5 +1,5 @@
 {
-  "$comment": "Canonical StashFlow e2e profile. scripts/seed.py applies it to a fresh Stash server and scripts/verify.py (plus client test suites) assert against it. Keys under scenes/images are library-relative file paths created by scripts/generate_media.py.",
+  "$comment": "Canonical StashFlow e2e profile. scripts/seed.py applies it to a fresh Stash server and scripts/verify.py (plus client test suites) assert against it. Keys under scenes/images are library-relative file paths created by scripts/generate_media.py. scripts/bulk.py deterministically appends generated bulk entities (scenes under Bulk/, galleries under Bulk Galleries/, ...); `expected` holds the totals including them.",
   "version": 1,
   "credentials": {
     "username": "stashflow",
@@ -501,17 +501,17 @@
     }
   ],
   "expected": {
-    "scenes": 10,
-    "organized_scenes": 3,
+    "scenes": 200,
+    "organized_scenes": 58,
     "interactive_scenes": 1,
     "scenes_with_captions": 1,
     "scene_markers": 3,
-    "images": 20,
-    "galleries": 3,
-    "performers": 4,
-    "studios": 3,
-    "tags": 11,
-    "groups": 3,
+    "images": 200,
+    "galleries": 40,
+    "performers": 40,
+    "studios": 10,
+    "tags": 40,
+    "groups": 10,
     "saved_filters": 3,
     "image_clips": 2,
     "gallery_chapters": 2,
